@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content="India PSU Stock Hub - Dividend Tracker" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body class="bg-[#F0F2F5] text-[#1C1E21] antialiased" style="font-family: 'Poppins', sans-serif;">
+    <!-- Navbar (Meta-inspired White/Blue) -->
+    <header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-[#1877F2] text-white rounded flex items-center justify-center font-bold text-xl shadow-sm">
+            IN
+          </div>
+          <span class="font-bold text-2xl text-[#1877F2] tracking-tight hidden sm:inline">India PSU Stock Hub</span>
+        </a>
+        
+        <nav class="flex items-center gap-4 md:gap-8 overflow-x-auto no-scrollbar">
+          <a href="/" class="text-xs md:text-sm font-bold text-[#1877F2] border-b-2 border-[#1877F2] pb-1">Home</a>
+          <a href="/calendar" class="text-xs md:text-sm font-bold text-gray-500 hover:text-[#1877F2] transition-colors pb-1">Calendar</a>
+          <a href="/compare" class="text-xs md:text-sm font-bold text-gray-500 hover:text-[#1877F2] transition-colors pb-1">Compare</a>
+          <a href="/leaderboard" class="text-xs md:text-sm font-bold text-gray-500 hover:text-[#1877F2] transition-colors pb-1">Leaderboard</a>
+          <a href="/goal-tracker" class="text-xs md:text-sm font-bold text-gray-500 hover:text-[#1877F2] transition-colors pb-1">Goal Tracker</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content Slot -->
+    <slot />
+    
+    <!-- Footer -->
+    <footer class="bg-white py-8 border-t border-gray-200 mt-16 text-center text-sm text-[#606770]">
+      <div class="max-w-7xl mx-auto px-4">
+        <p>Data presented is for informational purposes only. AI estimated dividends are calculated solely based on historical patterns.</p>
+      </div>
+    </footer>
+  </body>
+</html>

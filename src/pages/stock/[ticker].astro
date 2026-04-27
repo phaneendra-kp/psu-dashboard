@@ -1,0 +1,136 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { PSU_STOCKS, SECTORS, generateProjections } from '../../data/psuStocks';
+import LivePriceWidget from '../../components/LivePriceWidget';
+import DividendCalculator from '../../components/DividendCalculator';
+
+const { ticker } = Astro.params;
+const stock = PSU_STOCKS.find(s => s.ticker === ticker);
+
+if (!stock) return Astro.redirect('/404');
+
+const sectorDetails = SECTORS.find(s => s.name === stock.sector);
+
+// Calculate projections at build/request time
+const { projections, reasoning } = generateProjections(stock.history);
+---
+
+<Layout title={`${stock.name} (${stock.ticker}) - Dividend Tracker`}>
+  <main class="max-w-4xl mx-auto px-4 py-10">
+    <!-- Breadcrumb -->
+    <nav class="mb-8 flex text-sm font-medium text-gray-500">
+      <ol class="inline-flex items-center space-x-1 md:space-x-3">
+        <li class="inline-flex items-center">
+          <a href="/" class="hover:text-[#1877F2]">Home</a>
+        </li>
+        <li>
+          <div class="flex items-center">
+            <svg class="w-4 h-4 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+            </svg>
+            <a href={sectorDetails ? `/sector/${sectorDetails.slug}` : '/'} class="hover:text-[#1877F2] ml-1 md:ml-2">
+              {stock.sector}
+            </a>
+          </div>
+        </li>
+        <li>
+          <div class="flex items-center">
+            <svg class="w-4 h-4 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+            </svg>
+            <span class="text-gray-400 ml-1 md:ml-2">{stock.ticker}</span>
+          </div>
+        </li>
+      </ol>
+    </nav>
+
+    <!-- Header Section -->
+    <div class="bg-white border border-gray-200 rounded-xl p-8 shadow-sm mb-8 relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-1.5 h-full bg-[#1877F2]"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h1 class="text-3xl font-bold text-gray-900 tracking-tight">{stock.name}</h1>
+        <div class="flex items-center gap-2">
+          <span class="bg-[#E7F3FF] text-[#1877F2] text-sm font-bold px-3 py-1 rounded">
+            {stock.ticker}
+          </span>
+          <span class="bg-gray-100 text-gray-600 text-xs font-semibold px-2 py-1 uppercase rounded tracking-wider">
+            {stock.sector}
+          </span>
+        </div>
+      </div>
+      <p class="text-gray-600 text-lg leading-relaxed max-w-3xl">
+        {stock.description}
+      </p>
+    </div>
+
+    <!-- Live React Island -->
+    <LivePriceWidget client:load stockInfo={stock} />
+
+    <!-- Table 1: Historical Dividends -->
+    <section class="mb-10">
+      <h2 class="text-2xl font-bold text-[#1C1E21] mb-4">Historical Dividends</h2>
+      <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Financial Year</th>
+              <th scope="col" class="px-6 py-4 text-right text-xs font-bold text-gray-500 uppercase tracking-wider">Dividend Per Share (INR)</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            {stock.history.map((record) => (
+              <tr class="hover:bg-gray-50 transition-colors">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">FY{record.year}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-right font-semibold">₹{record.amount.toFixed(2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Interactive Dividend Calculator -->
+    <DividendCalculator client:load history={stock.history} projections={projections} fallbackPrice={stock.fallbackPrice} />
+
+    <!-- Table 2: Projected Dividends -->
+    <section class="mb-8">
+      <h2 class="text-2xl font-bold text-[#1C1E21] mb-2">Expected Dividends</h2>
+      <p class="text-sm text-gray-500 mb-4 bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded-r-md">
+        <span class="font-semibold text-yellow-800">AI Estimation Logic:</span> {reasoning}
+      </p>
+      
+      <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-[#E7F3FF]">
+            <tr>
+              <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-[#1877F2] uppercase tracking-wider">Financial Year (Projected)</th>
+              <th scope="col" class="px-6 py-4 text-right text-xs font-bold text-[#1877F2] uppercase tracking-wider">Estimated Dividend (INR)</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            {projections.map((record) => (
+              <tr class="hover:bg-blue-50 transition-colors">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 border-l-2 border-transparent hover:border-[#1877F2]">FY{record.year}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-[#1877F2] text-right font-bold">~₹{record.expectedAmount.toFixed(2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Nav Back -->
+    <div class="mt-8 text-center sm:text-left">
+      <a 
+        href={sectorDetails ? `/sector/${sectorDetails.slug}` : '/'} 
+        class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-[#1877F2] hover:bg-[#166FE5] shadow-sm transition-colors"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Back to {stock.sector}
+      </a>
+    </div>
+
+  </main>
+</Layout>

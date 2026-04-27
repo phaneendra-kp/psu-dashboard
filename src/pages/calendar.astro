@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CalendarView from '../components/CalendarView';
+
+---
+
+<Layout title="PSU Dividend Calendar - India PSU Stock Hub">
+  <main class="max-w-7xl mx-auto px-4 py-12">
+    <div class="mb-10 text-center max-w-2xl mx-auto">
+      <h1 class="text-4xl font-bold text-[#1C1E21] tracking-tight mb-4">Dividend Calendar</h1>
+      <p class="text-gray-500 text-lg">Tracks ex-dividend and announcement months for all major Indian PSU stocks based on historical patterns.</p>
+    </div>
+
+    <!-- React Calendar Island -->
+    <CalendarView client:load />
+
+    <div class="mt-16 bg-blue-50 border-l-4 border-[#1877F2] p-6 rounded-r-xl">
+      <h2 class="text-lg font-bold text-[#1877F2] mb-2">Note on Payout Dates</h2>
+      <p class="text-sm text-gray-600 leading-relaxed">Most Indian Public Sector Undertakings (PSUs) announce their final dividends following their Annual General Meetings (AGMs), typically held between July and September. Interim dividends are often announced in February and March. Dates shown are estimates based on the previous 5 years of historical data.</p>
+    </div>
+  </main>
+</Layout>

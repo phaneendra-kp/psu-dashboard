@@ -1,0 +1,118 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { SECTORS, getStocksBySector, getBadge } from '../../data/psuStocks';
+
+const { slug } = Astro.params;
+const sector = SECTORS.find(s => s.slug === slug);
+
+if (!sector) return Astro.redirect('/404');
+
+const sectorStocks = getStocksBySector(sector.name);
+
+// Calculations for Feature 3
+const fy2024TotalDiv = sectorStocks.reduce((sum, s) => sum + (s.history.find(h => h.year === 2024)?.amount || 0), 0);
+const avgYield = sectorStocks.reduce((sum, s) => {
+  const div = s.history.find(h => h.year === 2024)?.amount || 0;
+  return sum + (div / s.fallbackPrice) * 100;
+}, 0) / sectorStocks.length;
+
+const consistentPayers = sectorStocks.filter(s => s.history.every(h => h.amount > 0)).length;
+
+const sortedByDiv = [...sectorStocks].sort((a, b) => (b.history.find(h => h.year === 2024)?.amount || 0) - (a.history.find(h => h.year === 2024)?.amount || 0));
+const highestPayer = sortedByDiv[0];
+
+const sortedByYield = [...sectorStocks].sort((a, b) => {
+  const yA = (a.history.find(h => h.year === 2024)?.amount || 0) / a.fallbackPrice;
+  const yB = (b.history.find(h => h.year === 2024)?.amount || 0) / b.fallbackPrice;
+  return yB - yA;
+});
+const bestYieldStock = sortedByYield[0];
+---
+
+<Layout title={`${sector.name} - India PSU Stock Hub`}>
+  <main class="max-w-6xl mx-auto px-4 py-10">
+    <!-- Breadcrumb -->
+    <nav class="mb-8 flex text-sm font-medium text-gray-500">
+      <ol class="inline-flex items-center space-x-1 md:space-x-3">
+        <li class="inline-flex items-center">
+          <a href="/" class="hover:text-[#1877F2]">Home</a>
+        </li>
+        <li>
+          <div class="flex items-center">
+            <svg class="w-4 h-4 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+            </svg>
+            <span class="text-gray-400 ml-1 md:ml-2">{sector.name}</span>
+          </div>
+        </li>
+      </ol>
+    </nav>
+
+    <!-- Header Section -->
+    <div class="mb-10">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="text-4xl">{sector.icon}</span>
+        <h1 class="text-3xl font-bold text-[#1C1E21] tracking-tight">{sector.name}</h1>
+      </div>
+      <p class="text-gray-500 text-lg">Showing all {sectorStocks.length} constituents.</p>
+    </div>
+
+    <!-- Feature 3: Sector Summary Banner -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-10 overflow-x-auto no-scrollbar">
+      <div class="flex flex-nowrap md:grid md:grid-cols-5 gap-8 min-w-max md:min-w-0">
+        <div class="text-center">
+          <p class="text-2xl font-bold text-[#1877F2]">₹{fy2024TotalDiv.toFixed(2)}</p>
+          <p class="text-xs font-semibold text-gray-500 uppercase mt-1">Total Payout (FY24)</p>
+        </div>
+        <div class="text-center">
+          <p class="text-2xl font-bold text-[#1877F2]">{avgYield.toFixed(2)}%</p>
+          <p class="text-xs font-semibold text-gray-500 uppercase mt-1">Avg Sector Yield</p>
+        </div>
+        <div class="text-center">
+          <p class="text-2xl font-bold text-[#1877F2]">{consistentPayers}</p>
+          <p class="text-xs font-semibold text-gray-500 uppercase mt-1">Consistent Payers</p>
+        </div>
+        <div class="text-center">
+          <p class="text-lg font-bold text-[#1877F2] leading-none">{highestPayer.ticker}</p>
+          <p class="text-xs font-bold text-gray-700">₹{(highestPayer.history.find(h => h.year === 2024)?.amount || 0).toFixed(2)}</p>
+          <p class="text-[10px] font-semibold text-gray-500 uppercase mt-1">Highest Payer</p>
+        </div>
+        <div class="text-center">
+          <p class="text-lg font-bold text-[#1877F2] leading-none">{bestYieldStock.ticker}</p>
+          <p class="text-xs font-bold text-gray-700">{( ((bestYieldStock.history.find(h => h.year === 2024)?.amount || 0) / bestYieldStock.fallbackPrice) * 100).toFixed(2)}%</p>
+          <p class="text-[10px] font-semibold text-gray-500 uppercase mt-1">Best Yield</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid of Stocks in this Sector -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      {sectorStocks.map((stock) => {
+        const badge = getBadge(stock.history);
+        return (
+          <a 
+            href={`/stock/${stock.ticker}`} 
+            class="block bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-[#1877F2] border-l-4 border-l-[#1877F2] relative group"
+          >
+            <div class="absolute top-4 right-4">
+              <span class={`px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${badge.color}`}>
+                {badge.label}
+              </span>
+            </div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-block text-[#1877F2] text-sm font-bold tracking-wider">
+                {stock.ticker}
+              </span>
+            </div>
+            <h3 class="text-lg font-bold text-[#1C1E21] leading-tight mb-2 line-clamp-2 pr-12">
+              {stock.name}
+            </h3>
+            <p class="text-xs text-gray-500 line-clamp-2 mt-2">
+              {stock.description}
+            </p>
+          </a>
+        );
+      })}
+    </div>
+  </main>
+</Layout>

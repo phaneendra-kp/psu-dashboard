@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import GoalTrackerView from '../components/GoalTrackerView';
+
+---
+
+<Layout title="Dividend Goal Tracker - India PSU Stock Hub">
+  <main class="max-w-7xl mx-auto px-4 py-12">
+    <div class="mb-10 text-center max-w-2xl mx-auto">
+      <h1 class="text-4xl font-bold text-[#1C1E21] tracking-tight mb-4">Investment Goal Tracker</h1>
+      <p class="text-gray-500 text-lg">Define your target annual dividend income and we'll suggest a diversified PSU portfolio to help you reach it.</p>
+    </div>
+
+    <!-- React Goal Tracker Island -->
+    <GoalTrackerView client:load />
+
+    <div class="mt-16 bg-blue-50 border-l-4 border-[#1877F2] p-6 rounded-r-xl">
+      <h2 class="text-lg font-bold text-[#1877F2] mb-2">Our Portfolio Strategy</h2>
+      <p class="text-sm text-gray-600 leading-relaxed">
+        Our suggestion engine prioritizes PSU stocks with high dividend yields and consistent payout histories (looking for '5Y Consistent Grower' and 'Consistent Payer' badges). 
+        To reduce risk, the algorithm automatically diversifies the selection across at least 3-4 different sectors (e.g., Energy, Banking, Power, and Defence). 
+        You can manually fine-tune the number of shares for any stock to see how it impact your total investment and monthly income stream.
+      </p>
+    </div>
+  </main>
+</Layout>

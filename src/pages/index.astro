@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SECTORS, getStocksBySector } from '../data/psuStocks';
+import SectorCard from '../components/SectorCard';
+
+---
+
+<Layout title="India PSU Stock Hub - Sector Directory">
+  <main class="max-w-6xl mx-auto px-4 py-12">
+    <div class="mb-10 text-center max-w-2xl mx-auto">
+      <h1 class="text-4xl font-bold text-[#1C1E21] tracking-tight mb-4">Explore by Sector</h1>
+      <p class="text-gray-500 text-lg">Browse major Indian Government enterprises categorized by their core industries.</p>
+    </div>
+
+    <!-- Clean Grid of React Sector Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      {SECTORS.map((sector) => {
+        const stocks = getStocksBySector(sector.name);
+        return <SectorCard client:load sector={sector} stocks={stocks} />;
+      })}
+    </div>
+  </main>
+</Layout>

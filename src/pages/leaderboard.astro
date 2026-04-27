@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LeaderboardView from '../components/LeaderboardView';
+
+---
+
+<Layout title="PSU Dividend Leaderboard - India PSU Stock Hub">
+  <main class="max-w-7xl mx-auto px-4 py-12">
+    <div class="mb-10 text-center max-w-2xl mx-auto">
+      <h1 class="text-4xl font-bold text-[#1C1E21] tracking-tight mb-4">Yield Leaderboard</h1>
+      <p class="text-gray-500 text-lg">Top 20 PSU stocks ranked by their current dividend yield. All calculations use live market prices where available.</p>
+    </div>
+
+    <!-- React Leaderboard Island -->
+    <LeaderboardView client:load />
+
+    <div class="mt-16 bg-blue-50 border-l-4 border-[#1877F2] p-6 rounded-r-xl">
+      <h2 class="text-lg font-bold text-[#1877F2] mb-2">How we calculate Dividend Yield</h2>
+      <p class="text-sm text-gray-600 leading-relaxed">
+        Dividend Yield = (Dividend Per Share / Current Stock Price) × 100. 
+        Higher yield percentages indicate a larger return on your investment relative to the stock's current price. 
+        Rankings are updated dynamically based on real-time price movements.
+      </p>
+    </div>
+  </main>
+</Layout>
